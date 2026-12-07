@@ -98,7 +98,7 @@ Textures/             sprites cut from the 2024 art; the LCD look; anti-aliased 
 docs/                 gallery: the pictures above; perf: the pop-up opened and closed 300 times, measured in X-Plane
 ```
 
-Version: 2026-12-07 (release v2.0.1; manual 9017782 rev Q; the S/W VERSION the unit shows is "X-PLANE 2.0.0").
+Version: 2026-12-07 (release v2.0.2; manual 9017782 rev Q; the S/W VERSION the unit shows is "X-PLANE 2.0.0").
 
 ## Credits
 
