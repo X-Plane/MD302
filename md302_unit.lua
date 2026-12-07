@@ -749,6 +749,10 @@ function M.reset()
     st.menu, st.pd, st.pd_ack = nil, nil, false
     st.bright_t, st.baro_t, st.bright_offset = 0, 0, 0
     st.knob_down, st.knob_long = false, false
+    -- the knob at rest where it shows, no push left over (no movement on a reload)
+    if knob_turn_m then knob_turn_m:set(360 * st.knob_val) end
+    if Motion then knob_push_m = Motion.press() end
+    st.knob_push = 0
     st.cfg_t, st.cfg_from_start = 0, false
     st.slip, st.vs_fpm, st.last_alt = 0, 0, nil
     st.baro_synced = false
