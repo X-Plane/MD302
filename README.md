@@ -52,7 +52,8 @@ This README stays short on purpose. One place to update, one place to look.
 
 1. Copy this folder to `<aircraft>/plugins/xlua/scripts/MD302/` (the name must be exactly `MD302`).
 2. In Plane Maker, attach `../plugins/xlua/scripts/MD302/3D/MD302.obj` as a misc object
-   (an ordinary object, **not** the cockpit object).
+   (an ordinary object, **not** the cockpit object) and tick **clickable** for it: the knob and the
+   screens are then clickable in the 3D cockpit.
 3. In `config.ini`, set `power_bus` to the electrical bus that feeds it.
 4. Go fly.
 
@@ -67,8 +68,8 @@ Vertical panels, heading sources, air data, dimming and the rest: manual, *Insta
 - Each LCD is a 500 x 374 picture standing in for 320 x 240 pixels. The backlight band, the edge bleed and
   the pixel grain (`Textures/lcd_*.png`) come from photos of the real unit.
 - The colours were taken from photos of the black-bezel unit, each calibrated on the screen's own white.
-- X-Plane only clicks the cockpit object, so the 3D knob is clicked by a ray test of our own
-  (`md302_pick.lua`).
+- With **clickable** ticked, X-Plane clicks the knob and the screens itself. On an aircraft where it is not
+  ticked, a ray test of our own (`md302_pick.lua`) clicks them instead; it stands aside when the box is ticked.
 - Where Mid-Continent's manual has no screen dump (the BATTERY STORAGE and CLEAR SSEC TABLE boxes, the
   RANGE MARKINGS page), the layout is ours.
 
@@ -96,7 +97,7 @@ Textures/             sprites cut from the 2024 art; the LCD look; anti-aliased 
 docs/                 gallery: the pictures above; perf: the pop-up opened and closed 300 times, measured in X-Plane
 ```
 
-Version: 2026-11-06 (release v2.0.0; manual 9017782 rev Q; the S/W VERSION the unit shows is "X-PLANE 2.0.0").
+Version: 2026-12-07 (release v2.0.1; manual 9017782 rev Q; the S/W VERSION the unit shows is "X-PLANE 2.0.0").
 
 ## Credits
 

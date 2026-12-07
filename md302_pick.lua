@@ -3,19 +3,20 @@
 --[[
 MD302 plugin-side click picking ("compatibility mode").
 
-X-Plane only picks OBJ manipulators from the aircraft's ONE cockpit object
-(OBJ8 spec: "Only triangles in the cockpit object can be in the manipulation
-plane"). MD302.obj is attached as an ordinary object so that any aircraft can
-take it without giving up its own cockpit object; its manipulators are
-therefore ignored by X-Plane, and this module emulates them:
+MD302.obj is attached as an ordinary object so that any aircraft can take it
+without giving up its own cockpit object. X-Plane 12.4.4 picks the
+manipulators of an ordinary object when its slot is ticked "clickable" in
+Plane Maker (_obj_flags bit 14 = 16384; measured 2026-12-06, not in the OBJ8
+spec, which still says only the cockpit object can be clicked). This module is
+the fallback for a slot that is not ticked; it emulates the manipulators:
 
   * MD302.obj is read at start-up: every ATTR_manip_* batch (type, cursor,
     commands, triangles with the static part of their animation).
   * The .acf is read for the slot(s) that attach MD302.obj: offset, rotation,
     hide dataref. Plugin picking switches itself off for a slot that X-Plane
-    can already pick natively (the slot IS the cockpit object, or the host
-    cockpit object already carries the MD302 click regions), so nothing ever
-    fires twice.
+    can already pick natively (the slot is ticked clickable, the slot IS the
+    cockpit object, or the host cockpit object already carries the MD302
+    click regions), so nothing ever fires twice.
   * The camera is the one of the frame on screen, read in the windows' draw
     callback: the head X-Plane draws from moves with the G-loaded camera
     (and head tracking), which the pilot's head datarefs leave out; the
@@ -739,6 +740,10 @@ function P.load(obj_path, acf_path)
         }
         if (flags % 4096) >= 2048 then
             s.on, s.why = false, "slot is the cockpit object (native clicks)"
+        elseif (flags % 32768) >= 16384 then
+            -- Plane Maker's "clickable" box (bit 14, X-Plane 12.4.4): X-Plane
+            -- picks this object's manipulators itself, in any mode
+            s.on, s.why = false, "slot is ticked clickable in Plane Maker (native clicks)"
         elseif injected and config.pick_mode ~= 2 then
             s.on, s.why = false, "cockpit object already has the MD302 click regions"
         end
