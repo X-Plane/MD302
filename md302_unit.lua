@@ -8,7 +8,9 @@
 
 local M = {}
 
-local U, cfg, Cfgm, Fail
+local U, cfg, Cfgm, Fail, Motion
+-- the knob's eased movement in the model (md302_motion.lua, shared with the other Laminar units)
+local knob_turn_m, knob_push_m
 
 -- CFG_ENTRY: powered up with the knob held (4.1) or the knob pushed on the
 -- start-up screen, CONFIG: Configuration Mode
@@ -29,8 +31,8 @@ local st = {
     knob_down = false,
     knob_t = 0,
     knob_long = false,
-    knob_val = 0,           -- OBJ knob animation, 1 = one turn (16 detents)
-    knob_push = 0,          -- OBJ knob push animation, 0 out .. 1 pushed in (follows knob_down)
+    knob_val = 0,           -- OBJ knob animation, 1 = one turn (16 detents), eased (md302_motion.lua)
+    knob_push = 0,          -- OBJ knob push animation, 0 out .. 1 pushed in (follows knob_down, eased)
     bar_before = false,
     -- overlays
     -- page: "root" | "info" | "review" | "software" | "battery"
@@ -85,8 +87,10 @@ local BARO_MIN, BARO_MAX = 28.00, 31.00     -- inHg (rev Q 1.2)
 local HPA = 33.8639
 local FT_PER_INHG = 925                     -- indicated altitude change per inHg of baro (sea level)
 
-function M.init(util, config, config_mode, fail)
-    U, cfg, Cfgm, Fail = util, config, config_mode, fail
+function M.init(util, config, config_mode, fail, motion)
+    U, cfg, Cfgm, Fail, Motion = util, config, config_mode, fail, motion
+    -- new movers only on the first call: a later init keeps the knob where it is
+    if knob_turn_m == nil then knob_turn_m, knob_push_m = Motion.knob(360 * st.knob_val), Motion.press() end
 end
 
 -- a message box (md302_fail.lua, 5.1.4) is up and takes the knob; in
@@ -563,7 +567,7 @@ local function baro_step(dir, D)
 end
 
 function M.knob_turn(dir, D)
-    st.knob_val = (st.knob_val + dir / 16) % 1
+    knob_turn_m:turn(dir * 360 / 16)     -- shown eased by update_knob
     if st.mode == M.CONFIG then
         if msg_up() then Fail.MD302_Msg_Turn(dir) else Cfgm.turn(dir) end
         return
@@ -595,6 +599,7 @@ end
 function M.knob_press(phase, D)
     if phase == 0 then
         st.knob_down = true
+        knob_push_m:hit()               -- a full push shows even if released in the same frame
         st.knob_t = 0
         st.knob_long = false
         st.bar_before = st.bright_t > 0
@@ -675,16 +680,10 @@ function M.knob_press(phase, D)
     end
 end
 
--- seconds the knob takes to go in or come back out in the model
-local KNOB_PUSH_S = 0.08
-
 local function update_knob(real_dt)
-    local step = real_dt / KNOB_PUSH_S
-    if st.knob_down then
-        st.knob_push = math.min(1, st.knob_push + step)
-    else
-        st.knob_push = math.max(0, st.knob_push - step)
-    end
+    -- eased, in wall-clock time (moves while paused too); md302_motion.lua has the timings
+    st.knob_push = knob_push_m:update(real_dt, st.knob_down)
+    st.knob_val = knob_turn_m:update(real_dt) / 360
     if not st.knob_down then return end
     st.knob_t = st.knob_t + real_dt
     if st.mode == M.FLIGHT and not st.knob_long and st.menu == nil and st.pd == nil and not msg_up()

@@ -88,6 +88,7 @@ md302_display.lua     the two LCDs
 md302_gfx.lua         drawing layer and raster fonts
 md302_util.lua        config.ini, dataref and command helpers
 md302_pick.lua        3D knob clicks
+md302_motion.lua      the knob's eased turn and push in 3D (the shared feel of the Laminar units)
 md302_font_data.lua   fontbook metrics (generated)
 md302_bezel.lua       the pop-up's bezel: LCD and knob positions (generated with Textures/popup_bezel.png)
 config.ini            the unit's memory, documented line by line

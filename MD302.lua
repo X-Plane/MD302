@@ -19,6 +19,7 @@
 *   md302_lcd.lua       the cheap-TFT look of the two LCDs
 *   md302_font_data.lua fontbook metrics (generated; glyphs in Textures/Font)
 *   md302_bezel.lua     the popup bezel's geometry (generated with popup_bezel.png)
+*   md302_motion.lua    eased knob turn and push of the 3D model (shared feel, copied unchanged)
 *   Textures/           sprites cut 1:1 from the 2024 art, the LCD look (lcd_*),
 *                       anti-aliased lines (aa_*), the popup bezel (a render of 3D/MD302.obj)
 *   3D/MD302.obj        the unit, with the screen device and click regions
@@ -234,6 +235,7 @@ local Cfgm = load_module("md302_config")
 local FONT = load_module("md302_font_data")
 local LCD = load_module("md302_lcd")
 local Fail = load_module("md302_fail")
+local Motion = load_module("md302_motion")
 -- the popup bezel's geometry (generated with Textures/popup_bezel.png); the
 -- same numbers if the file is missing
 local BZ_DEFAULT = { bezel_w = 1400, bezel_h = 608, screen_x = 129, screen_y = 118, gap = 142, lcd_r = 13.8,
@@ -1402,7 +1404,7 @@ local OUT = {
     -- knob animation of MD302.obj: 1 = one turn, 16 detents
     { "knob_val_for_setting", "f", function() return st.knob_val end },
     { "knob_pressed", "i", function() return st.knob_down and 1 or 0 end },
-    -- the knob's push animation of MD302.obj: 0 out .. 1 pushed in, 0.08 s travel
+    -- the knob's push animation of MD302.obj: 0 out .. 1 pushed in, eased (md302_motion.lua)
     { "knob_push_anim", "f", function() return st.knob_push end },
     { "unit_on", "i", function() return (st.mode ~= M.OFF) and 1 or 0 end },
     -- the 2024 MD302.System values: -1 off, 0 pre-flight, 1 flight, 3 Options
@@ -1666,7 +1668,7 @@ local function start()
     if config_fixes > 0 then Fail.MD302_Msg_Queue(Fail.MSG_SETTINGS_INVALID) end
     st.batt_pct = U.clamp(config.battery_pct, 0, 100)
     st.run_time_s = math.max(0, config.run_time_h) * 3600
-    M.init(U, config, Cfgm, Fail)
+    M.init(U, config, Cfgm, Fail, Motion)
     Cfgm.init(U, G, M, config, Dsp, Fail)
     Cfgm.hooks.commit = commit_config
     M.save_option = save_option
